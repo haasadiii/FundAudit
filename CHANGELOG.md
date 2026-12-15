@@ -3,6 +3,30 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-15
+
+No change to any reported figure. The deliverables in `output/` are those of the 2.0.0 run.
+
+### Added
+- **Online results page** (`scripts/build_site.py`, `.github/workflows/pages.yml`). A static page with the NAV
+  bridge, the open Beazley item, all 71 holdings and the 43 re-performance checks. It is built only from the
+  committed deliverables, with the standard library, and published to GitHub Pages.
+- Tests for the results page and for `validate` without cached market data (161 tests in total).
+- `make format` and `make site` targets.
+
+### Fixed
+- `fundaudit validate` on a fresh clone, where the Yahoo Finance cache is not committed, no longer reports on
+  missing evidence. It used to return 7 FAILs, pass several checks vacuously (for example "0 stale prices"
+  with no prices loaded) and overwrite the published `independent_validation.csv/.md`. It now names the
+  missing files, points to `fundaudit fetch`, exits with code 2 and leaves `output/` untouched.
+
+### Changed
+- Code formatted with `ruff format` (line length 100). A check of the syntax trees confirmed the formatting
+  changed no code. CI now also checks formatting.
+- Lint rules extended to pycodestyle, isort, pyupgrade and bugbear. Fixes are mechanical: `datetime.UTC`,
+  sorted imports, a duplicate set entry and unquoted annotations.
+- README opens with a short summary, the results page link and the author.
+
 ## [2.0.0] - 2026-12-15
 
 Final portfolio release. The V1 results are preserved exactly:

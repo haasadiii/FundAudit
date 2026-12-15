@@ -26,8 +26,13 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 SIDE_RE = re.compile(r"^(purchases?|sales?|buy|sell)$", re.I)
-MONTHS = {m: i for i, m in enumerate(
-    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+MONTHS = {
+    m: i
+    for i, m in enumerate(
+        ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+        start=1,
+    )
+}
 
 # Date formats seen in RNS filings: 30/06/2026, 30.06.2026, 30-06-2026, 2026-06-30,
 # 30 June 2026, 30th June 2026, 30-June-2026, 30-June- 2026, 30-Jun-26.
@@ -36,9 +41,12 @@ DATE_RE = re.compile(
     r"|(?P<iso>\b\d{4}-\d{2}-\d{2}\b)"
     r"|(?P<text>\b\d{1,2}\s?(?:st|nd|rd|th)?[\s\-]+[A-Za-z]{3,9}[\s\-,]+\s*\d{2,4}\b)"
 )
-DEALING_LABEL_RE = re.compile(r"date (?:of dealing|dealing undertaken|position held/dealing undertaken|position held)", re.I)
+DEALING_LABEL_RE = re.compile(
+    r"date (?:of dealing|dealing undertaken|position held/dealing undertaken|position held)", re.I
+)
 PRICE_TOKEN_RE = re.compile(
-    r"^(?P<pre>GBP|GBX|GBp|£)?\s*(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<post>GBP(?:/Share)?|GBX|GBp|p|pence|£)?$", re.I
+    r"^(?P<pre>GBP|GBX|GBp|£)?\s*(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<post>GBP(?:/Share)?|GBX|GBp|p|pence|£)?$",
+    re.I,
 )
 
 
@@ -48,7 +56,7 @@ class Dealing:
     quantity: Decimal | None
     price_high: Decimal | None
     price_low: Decimal | None
-    price_unit: str          # GBP | UNKNOWN
+    price_unit: str  # GBP | UNKNOWN
     raw: str
 
 
@@ -86,7 +94,9 @@ def parse_date(text: str) -> date | None:
         if m.group("dmy"):
             d, mth, y = re.split(r"[/.\-]", m.group("dmy"))
             return date(int(y), int(mth), int(d))
-        parts = re.split(r"[\s\-,]+", re.sub(r"(?<=\d)\s?(st|nd|rd|th)\b", "", m.group("text")).strip())
+        parts = re.split(
+            r"[\s\-,]+", re.sub(r"(?<=\d)\s?(st|nd|rd|th)\b", "", m.group("text")).strip()
+        )
         d, mon, y = int(parts[0]), MONTHS.get(parts[1][:3].lower()), int(parts[2])
         if mon is None:
             return None
@@ -98,7 +108,7 @@ def parse_date(text: str) -> date | None:
 def _label_value_date(lines: list[str], label: re.Pattern, lookahead: int = 4) -> date | None:
     for i, line in enumerate(lines):
         if label.search(line):
-            for candidate in lines[i:i + lookahead + 1]:
+            for candidate in lines[i : i + lookahead + 1]:
                 if "latest practicable date" in candidate.lower():
                     continue  # instruction text inside the form template
                 value = parse_date(candidate)
@@ -118,7 +128,7 @@ def parse_price(token: str, column_unit: str | None) -> tuple[Decimal | None, st
         return None, "UNKNOWN"
     marker = m.group("post") or m.group("pre") or ""
     if marker == "GBp" or marker.lower() in ("gbx", "p", "pence"):
-        return value / 100, "GBP"            # quoted in pence
+        return value / 100, "GBP"  # quoted in pence
     if marker.upper().startswith("GBP") or marker == "£":
         return value, "GBP"
     if column_unit == "gbx":
@@ -150,13 +160,18 @@ def parse_disclosure(lines: list[str]) -> Disclosure:
 
     discloser = None
     for i, line in enumerate(body[:80]):
-        if len(line) < 90 and re.search(r"(?i)(full )?(name|identity) of (the )?(discloser|exempt principal trader|person making)", line):
+        if len(line) < 90 and re.search(
+            r"(?i)(full )?(name|identity) of (the )?(discloser|exempt principal trader|person making)",
+            line,
+        ):
             discloser = body[i + 1] if i + 1 < len(body) else None
             break
     offeree = None
     for i, line in enumerate(body[:80]):
         if re.search(r"(?i)name of offeror/offeree", line):
-            nxt = [l for l in body[i + 1:i + 4] if not l.lower().startswith("use a separate form")]
+            nxt = [
+                l for l in body[i + 1 : i + 4] if not l.lower().startswith("use a separate form")
+            ]
             offeree = nxt[0] if nxt else None
             break
 
@@ -167,9 +182,19 @@ def parse_disclosure(lines: list[str]) -> Disclosure:
 
     # Section "(a) Purchases and sales" up to the next lettered sub-section.
     try:
-        s = next(i for i, l in enumerate(body) if re.search(r"(?i)^(\(a\)\s*)?purchases and sales\b", l))
+        s = next(
+            i for i, l in enumerate(body) if re.search(r"(?i)^(\(a\)\s*)?purchases and sales\b", l)
+        )
     except StopIteration:
-        return Disclosure(form_type, discloser, offeree, dealing_date, disclosure_date, [], notes + ["no purchases-and-sales section"])
+        return Disclosure(
+            form_type,
+            discloser,
+            offeree,
+            dealing_date,
+            disclosure_date,
+            [],
+            notes + ["no purchases-and-sales section"],
+        )
     e = next((i for i in range(s + 1, len(body)) if re.match(r"(?i)^\(b\)", body[i])), len(body))
     section = body[s:e]
     first_side = next((i for i, l in enumerate(section) if SIDE_RE.match(l)), None)
@@ -184,7 +209,12 @@ def parse_disclosure(lines: list[str]) -> Disclosure:
         side = "PURCHASE" if section[i].lower().startswith(("purchase", "buy")) else "SALE"
         cells: list[str] = []
         j = i + 1
-        while j < len(section) and len(cells) < 3 and not SIDE_RE.match(section[j]) and "ordinary" not in section[j].lower():
+        while (
+            j < len(section)
+            and len(cells) < 3
+            and not SIDE_RE.match(section[j])
+            and "ordinary" not in section[j].lower()
+        ):
             cells.append(section[j])
             j += 1
         qty = None
@@ -195,7 +225,9 @@ def parse_disclosure(lines: list[str]) -> Disclosure:
         if prices:
             unit = "GBP" if all(u == "GBP" for _, u in prices) else "UNKNOWN"
             values = [p for p, _ in prices]
-            dealings.append(Dealing(side, qty, max(values), min(values), unit, " | ".join([section[i], *cells])))
+            dealings.append(
+                Dealing(side, qty, max(values), min(values), unit, " | ".join([section[i], *cells]))
+            )
         else:
             notes.append(f"row without price: {' | '.join([section[i], *cells])[:80]}")
         i = j

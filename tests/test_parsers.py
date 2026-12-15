@@ -12,7 +12,11 @@ from fundaudit.extract.statements import (
 
 
 def _page(lines, printed=23):
-    header = ("Annual report 23", "LUXFUNDS - EQUITY EUROPE", "Statement of investments and other net assets")
+    header = (
+        "Annual report 23",
+        "LUXFUNDS - EQUITY EUROPE",
+        "Statement of investments and other net assets",
+    )
     return PageText(pdf_index=printed, printed_page=printed, lines=header + tuple(lines))
 
 
@@ -22,8 +26,18 @@ def test_holding_line_with_digits_in_name():
 
 
 def test_holding_line_with_apostrophe_and_ampersand():
-    assert HOLDING_RE.match("GBP 177,643 St James's Place Plc 2,463,190.80 2,498,566.67 0.75")["description"] == "St James's Place Plc"
-    assert HOLDING_RE.match("EUR 25,782 Henkel AG & Co KGaA Pref 1,848,860.22 1,896,008.28 0.57")["description"] == "Henkel AG & Co KGaA Pref"
+    assert (
+        HOLDING_RE.match("GBP 177,643 St James's Place Plc 2,463,190.80 2,498,566.67 0.75")[
+            "description"
+        ]
+        == "St James's Place Plc"
+    )
+    assert (
+        HOLDING_RE.match("EUR 25,782 Henkel AG & Co KGaA Pref 1,848,860.22 1,896,008.28 0.57")[
+            "description"
+        ]
+        == "Henkel AG & Co KGaA Pref"
+    )
 
 
 def test_subtotal_line():
@@ -55,7 +69,12 @@ def test_parse_investments_assigns_subtotals_and_flags_unparsed():
     assert list(holdings["holding_id"]) == ["H001", "H002", "H003"]
     assert holdings["market_value_eur"].sum() == Decimal("385.00")
     assert subtotals.iloc[0]["currency"] == "CHF" and subtotals.iloc[0]["holdings_in_block"] == 2
-    assert set(totals["line_item"]) == {"Total investments in securities", "Cash at banks", "Other net assets/(liabilities)", "Total"}
+    assert set(totals["line_item"]) == {
+        "Total investments in securities",
+        "Cash at banks",
+        "Other net assets/(liabilities)",
+        "Total",
+    }
     assert len(unparsed) == 1 and unparsed[0]["raw_line"] == "THIS LINE IS GARBAGE 12"
     assert (holdings["asset_type"] == "Shares").all()
 
@@ -65,7 +84,9 @@ def test_parse_fx_note_reads_only_note_k():
         pdf_index=130,
         printed_page=130,
         lines=(
-            "Annual report 130", "Notes to the financial statements (continued)", "as at 30th June 2026",
+            "Annual report 130",
+            "Notes to the financial statements (continued)",
+            "as at 30th June 2026",
             "1 EUR = 1.1431000 USD US Dollar",  # note 2 i) - must be ignored
             "k) Conversion of foreign currencies",
             "At the date of the financial statements, the exchange rates used are the following :",
@@ -76,5 +97,9 @@ def test_parse_fx_note_reads_only_note_k():
         ),
     )
     fx = parse_fx_note([page])
-    assert list(zip(fx["base_currency"], fx["quote_currency"])) == [("EUR", "CHF"), ("EUR", "GBP"), ("USD", "EUR")]
+    assert list(zip(fx["base_currency"], fx["quote_currency"])) == [
+        ("EUR", "CHF"),
+        ("EUR", "GBP"),
+        ("USD", "EUR"),
+    ]
     assert fx.loc[fx["quote_currency"] == "GBP", "rate"].iloc[0] == Decimal("0.8613518")

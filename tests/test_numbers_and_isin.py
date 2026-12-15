@@ -35,13 +35,23 @@ def test_parse_amount_is_exact():
 
 @pytest.mark.parametrize(
     "isin",
-    ["US0378331005", "DE0007164600", "GB00BP6MXD84", "CH1499059983", "AT0000BAWAG2", "NL0015001FS8", "DE000ENER6Y0"],
+    [
+        "US0378331005",
+        "DE0007164600",
+        "GB00BP6MXD84",
+        "CH1499059983",
+        "AT0000BAWAG2",
+        "NL0015001FS8",
+        "DE000ENER6Y0",
+    ],
 )
 def test_valid_isins(isin):
     assert is_valid_isin(isin)
 
 
-@pytest.mark.parametrize("isin", ["US0378331006", "DE000716460", "XX", None, "de0007164600", "GB00BP6MXD8A"])
+@pytest.mark.parametrize(
+    "isin", ["US0378331006", "DE000716460", "XX", None, "de0007164600", "GB00BP6MXD8A"]
+)
 def test_invalid_isins(isin):
     assert not is_valid_isin(isin)
 

@@ -31,7 +31,9 @@ jobs:
       - name: Install
         run: pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests app
+        run: ruff check src tests app scripts
+      - name: Check formatting
+        run: ruff format --check src tests app scripts
       # The annual report and the Yahoo cache are third-party content and are not committed,
       # so tests marked `integration` skip here; they run in the `live` job below.
       - name: Tests (no network, no cached sources)

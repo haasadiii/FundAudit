@@ -25,6 +25,11 @@ def test_parse_ecb_csv_rejects_non_eur_denominator():
 
 
 def test_build_url_sorted_and_deduplicated():
-    url, params = build_url("https://data-api.ecb.europa.eu/service/data/EXR/", ["USD", "GBP", "USD"], date(2026, 6, 20), date(2026, 7, 3))
+    url, params = build_url(
+        "https://data-api.ecb.europa.eu/service/data/EXR/",
+        ["USD", "GBP", "USD"],
+        date(2026, 6, 20),
+        date(2026, 7, 3),
+    )
     assert url.endswith("/EXR/D.GBP+USD.EUR.SP00.A")
     assert params == {"startPeriod": "2026-06-20", "endPeriod": "2026-07-03", "format": "csvdata"}

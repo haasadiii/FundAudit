@@ -8,7 +8,7 @@ the pipeline: the audit trail must always point at one immutable document.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fundaudit.config import Config
@@ -52,7 +52,7 @@ def ensure_annual_report(cfg: Config, offline: bool = False) -> dict:
             manifest_path,
             {
                 "url": src.url,
-                "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "retrieved_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                 "http_status": response.status_code,
                 "content_type": response.headers.get("Content-Type"),
                 "bytes": len(response.content),
@@ -72,7 +72,9 @@ def ensure_annual_report(cfg: Config, offline: bool = False) -> dict:
     record = read_json(manifest_path) if manifest_path.exists() else {"url": src.url}
     record.update(
         {
-            "local_path": str(path.relative_to(cfg.root)) if path.is_relative_to(cfg.root) else str(path),
+            "local_path": str(path.relative_to(cfg.root))
+            if path.is_relative_to(cfg.root)
+            else str(path),
             "sha256": digest,
             "sha256_pinned": src.sha256_pinned,
             "bytes": path.stat().st_size,

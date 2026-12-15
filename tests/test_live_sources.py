@@ -22,13 +22,21 @@ def test_ecb_live_matches_cache(cfg):
     live = parse_ecb_csv(response.text)
     cached = parse_ecb_csv((cfg.raw_market_dir / "ecb_exr.csv").read_text())
     live_rate = live.loc[live.rate_date == cfg.valuation_date, "rate"].iloc[0]
-    cached_rate = cached.loc[(cached.currency == "GBP") & (cached.rate_date == cfg.valuation_date), "rate"].iloc[0]
+    cached_rate = cached.loc[
+        (cached.currency == "GBP") & (cached.rate_date == cfg.valuation_date), "rate"
+    ].iloc[0]
     assert live_rate == pytest.approx(cached_rate)
 
 
 def test_yahoo_live_matches_cache(cfg):
     yf = pytest.importorskip("yfinance")
-    hist = yf.Ticker("SAP.DE").history(start=cfg.valuation_date.isoformat(), end=(cfg.valuation_date + timedelta(days=1)).isoformat(), auto_adjust=False)
+    hist = yf.Ticker("SAP.DE").history(
+        start=cfg.valuation_date.isoformat(),
+        end=(cfg.valuation_date + timedelta(days=1)).isoformat(),
+        auto_adjust=False,
+    )
     cached = pd.read_csv(cfg.raw_market_dir / "yahoo_prices.csv")
-    cached_close = cached[(cached.ticker == "SAP.DE") & (cached.price_date == cfg.valuation_date.isoformat())]["close"].iloc[0]
+    cached_close = cached[
+        (cached.ticker == "SAP.DE") & (cached.price_date == cfg.valuation_date.isoformat())
+    ]["close"].iloc[0]
     assert float(hist["Close"].iloc[0]) == pytest.approx(cached_close, rel=1e-6)

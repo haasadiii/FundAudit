@@ -24,8 +24,19 @@ from fundaudit.market.form8 import classify_form, parse_date, parse_disclosure_h
 # --- dates -----------------------------------------------------------------------
 @pytest.mark.parametrize(
     "text",
-    ["30/06/2026", "30.06.2026", "30-06-2026", "2026-06-30", "30 June 2026", "30th June 2026",
-     "30 th June 2026", "30-June-2026", "30-June- 2026", "30-Jun-26", "Date of dealing: 30 Jun 2026"],
+    [
+        "30/06/2026",
+        "30.06.2026",
+        "30-06-2026",
+        "2026-06-30",
+        "30 June 2026",
+        "30th June 2026",
+        "30 th June 2026",
+        "30-June-2026",
+        "30-June- 2026",
+        "30-Jun-26",
+        "Date of dealing: 30 Jun 2026",
+    ],
 )
 def test_parse_date_formats_seen_in_rns_filings(text):
     assert parse_date(text) == date(2026, 6, 30)
@@ -47,9 +58,9 @@ def test_parse_date_rejects_non_dates(text):
         ("12.87 GBP", None, "12.87", "GBP"),
         ("12.87 GBP/Share", None, "12.87", "GBP"),
         ("£12.87", None, "12.87", "GBP"),
-        ("1,287.00", "gbx", "12.87", "GBP"),         # unit taken from the column header
+        ("1,287.00", "gbx", "12.87", "GBP"),  # unit taken from the column header
         ("12.87", "gbp", "12.87", "GBP"),
-        ("12.87p", "gbp", "0.1287", "GBP"),          # explicit marker beats the header
+        ("12.87p", "gbp", "0.1287", "GBP"),  # explicit marker beats the header
     ],
 )
 def test_parse_price_normalises_to_pounds(token, column_unit, expected, unit):
@@ -64,8 +75,13 @@ def test_parse_price_without_any_unit_is_unknown():
 
 @pytest.mark.parametrize(
     "title, form",
-    [("Form 8.3 - Beazley plc", "FORM_8_3"), ("Form 8.5 (EPT/RI) - Beazley plc", "FORM_8_5"),
-     ("Form 8 (DD) - Beazley plc", "FORM_8_DD"), ("Form 8 (OPD) - Zurich", "FORM_8_OPD"), ("Half-year Report", None)],
+    [
+        ("Form 8.3 - Beazley plc", "FORM_8_3"),
+        ("Form 8.5 (EPT/RI) - Beazley plc", "FORM_8_5"),
+        ("Form 8 (DD) - Beazley plc", "FORM_8_DD"),
+        ("Form 8 (OPD) - Zurich", "FORM_8_OPD"),
+        ("Half-year Report", None),
+    ],
 )
 def test_classify_form(title, form):
     assert classify_form(title) == form
@@ -113,17 +129,23 @@ FORM_85 = """
 
 def test_form_83_header_discloser_date_and_units():
     d = parse_disclosure_html(FORM_83)
-    assert d.form_type == "FORM 8.3"                     # the form header, not the page title
+    assert d.form_type == "FORM 8.3"  # the form header, not the page title
     assert d.discloser == "Example Asset Management LLP"
     assert d.offeree == "Beazley plc"
-    assert d.dealing_date == date(2026, 6, 30)           # instruction text is skipped
+    assert d.dealing_date == date(2026, 6, 30)  # instruction text is skipped
     assert d.disclosure_date == date(2026, 7, 1)
     got = [(x.side, x.quantity, x.price_low, x.price_high, x.price_unit) for x in d.dealings]
     assert got == [
-        ("PURCHASE", Decimal("1000"), Decimal("12.87"), Decimal("12.87"), "GBP"),    # pence from column header
-        ("SALE", Decimal("500"), Decimal("12.86"), Decimal("12.86"), "GBP"),         # explicit GBP
+        (
+            "PURCHASE",
+            Decimal("1000"),
+            Decimal("12.87"),
+            Decimal("12.87"),
+            "GBP",
+        ),  # pence from column header
+        ("SALE", Decimal("500"), Decimal("12.86"), Decimal("12.86"), "GBP"),  # explicit GBP
         ("PURCHASE", Decimal("2500"), Decimal("12.855"), Decimal("12.855"), "GBP"),  # explicit p
-    ]                                                    # the derivative line in (b) is not a share dealing
+    ]  # the derivative line in (b) is not a share dealing
 
 
 def test_form_85_price_range_in_pounds():
@@ -132,7 +154,12 @@ def test_form_85_price_range_in_pounds():
     assert d.dealing_date == date(2026, 6, 30)
     (x,) = d.dealings
     assert (x.side, x.quantity, x.price_high, x.price_low, x.price_unit) == (
-        "PURCHASE", Decimal("10000"), Decimal("12.8725"), Decimal("12.8536"), "GBP")
+        "PURCHASE",
+        Decimal("10000"),
+        Decimal("12.8725"),
+        Decimal("12.8536"),
+        "GBP",
+    )
 
 
 def test_ambiguous_unit_is_flagged_not_guessed():
@@ -159,14 +186,26 @@ VENDOR_PAGE = """
 
 def test_parse_vendor_history_and_carry_forward():
     rows = flag_carry_forward(parse_livecharts_history(VENDOR_PAGE))
-    assert [r["price_date"] for r in rows] == [date(2026, 6, 29), date(2026, 6, 30), date(2026, 7, 1)]
+    assert [r["price_date"] for r in rows] == [
+        date(2026, 6, 29),
+        date(2026, 6, 30),
+        date(2026, 7, 1),
+    ]
     r30 = rows[1]
-    assert (r30["open"], r30["high"], r30["low"], r30["close"], r30["volume"]) == (1285.5, 1287.0, 1285.5, 1287.0, 1070010.0)
+    assert (r30["open"], r30["high"], r30["low"], r30["close"], r30["volume"]) == (
+        1285.5,
+        1287.0,
+        1285.5,
+        1287.0,
+        1070010.0,
+    )
     # 30-Jun repeats 29-Jun's OHLCV exactly -> not an observation of trading on 30-Jun
     assert [r["carry_forward_flag"] for r in rows] == [False, True, False]
 
 
-@pytest.mark.parametrize("ticker, symbol", [("BEZ.L", "BEZ"), ("NG.L", "NG."), ("RR.L", "RR."), ("AZN.L", "AZN")])
+@pytest.mark.parametrize(
+    "ticker, symbol", [("BEZ.L", "BEZ"), ("NG.L", "NG."), ("RR.L", "RR."), ("AZN.L", "AZN")]
+)
 def test_vendor_symbol_for_short_tidms(ticker, symbol):
     assert livecharts_symbol(ticker) == symbol
 

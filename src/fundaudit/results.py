@@ -62,10 +62,20 @@ class AuditResults:
         val = f["valuation"]
         status_counts = val["price_status"].value_counts().to_dict()
         reported_mv = float(val["reported_mv_eur"].astype(float).sum())
-        verified_mv = float(val.loc[val["independent_mv_eur"].notna(), "reported_mv_eur"].astype(float).sum())
+        verified_mv = float(
+            val.loc[val["independent_mv_eur"].notna(), "reported_mv_eur"].astype(float).sum()
+        )
         exc = f["exceptions"]
-        tiers = f["price_evidence"].groupby("evidence_tier")["reported_mv_eur"].agg(["count", "sum"]) if "price_evidence" in f else None
-        rel = f["secondary_reliability_summary"].iloc[0].to_dict() if "secondary_reliability_summary" in f else {}
+        tiers = (
+            f["price_evidence"].groupby("evidence_tier")["reported_mv_eur"].agg(["count", "sum"])
+            if "price_evidence" in f
+            else None
+        )
+        rel = (
+            f["secondary_reliability_summary"].iloc[0].to_dict()
+            if "secondary_reliability_summary" in f
+            else {}
+        )
         bridge = f["nav_bridge"].set_index("step") if "nav_bridge" in f else None
 
         def tier(name: str, col: str):
@@ -80,12 +90,18 @@ class AuditResults:
             "price_status_counts": {k: int(v) for k, v in status_counts.items()},
             "coverage_by_value": verified_mv / reported_mv if reported_mv else 0.0,
             "fx_status_counts": {k: int(v) for k, v in f["fx"]["status"].value_counts().items()},
-            "mapping_status_counts": {k: int(v) for k, v in f["mapping"]["verification_status"].value_counts().items()},
+            "mapping_status_counts": {
+                k: int(v) for k, v in f["mapping"]["verification_status"].value_counts().items()
+            },
             "classification_passed": int((f["classification"]["status"] == "PASS").sum()),
             "classification_total": int(len(f["classification"])),
-            "navps_recalc_passed": int((f["nav_per_share"]["recalculation_status"] == "PASS").sum()),
+            "navps_recalc_passed": int(
+                (f["nav_per_share"]["recalculation_status"] == "PASS").sum()
+            ),
             "share_classes": int(len(f["nav_per_share"])),
-            "exceptions_by_severity": {k: int(v) for k, v in exc["severity"].value_counts().items()} if not exc.empty else {},
+            "exceptions_by_severity": {k: int(v) for k, v in exc["severity"].value_counts().items()}
+            if not exc.empty
+            else {},
             "exceptions_total": int(len(exc)),
             "reported_nav_eur": float(nav["reported_nav_eur"]),
             "independent_nav_eur": float(nav["independent_nav_eur"]),
@@ -103,16 +119,30 @@ class AuditResults:
             "performance_materiality_eur": float(mat["performance_materiality_eur"]),
             "clearly_trivial_eur": float(mat["clearly_trivial_eur"]),
             # evidence hierarchy (v2): headline coverage counts PRIMARY evidence only
-            "evidence_tier_holdings": {t: int(tier(t, "count")) for t in ("PRIMARY", "SECONDARY", "NONE")},
-            "coverage_primary_by_value": tier("PRIMARY", "sum") / reported_mv if reported_mv else 0.0,
-            "coverage_secondary_by_value": tier("SECONDARY", "sum") / reported_mv if reported_mv else 0.0,
+            "evidence_tier_holdings": {
+                t: int(tier(t, "count")) for t in ("PRIMARY", "SECONDARY", "NONE")
+            },
+            "coverage_primary_by_value": tier("PRIMARY", "sum") / reported_mv
+            if reported_mv
+            else 0.0,
+            "coverage_secondary_by_value": tier("SECONDARY", "sum") / reported_mv
+            if reported_mv
+            else 0.0,
             "secondary_vendor_reliability": rel.get("reliability_conclusion"),
             "secondary_vendor_compared": int(rel.get("compared") or 0),
             "secondary_vendor_agreed": int(rel.get("agreed") or 0),
-            "independent_nav_incl_secondary_eur": float(bridge.loc[7, "nav_eur"]) if bridge is not None else None,
+            "independent_nav_incl_secondary_eur": float(bridge.loc[7, "nav_eur"])
+            if bridge is not None
+            else None,
             "secondary_misstatement_range_eur": [
-                None if bridge is None or bridge.loc[9, "range_low_eur"] != bridge.loc[9, "range_low_eur"] else float(bridge.loc[9, "range_low_eur"]),
-                None if bridge is None or bridge.loc[9, "range_high_eur"] != bridge.loc[9, "range_high_eur"] else float(bridge.loc[9, "range_high_eur"]),
+                None
+                if bridge is None
+                or bridge.loc[9, "range_low_eur"] != bridge.loc[9, "range_low_eur"]
+                else float(bridge.loc[9, "range_low_eur"]),
+                None
+                if bridge is None
+                or bridge.loc[9, "range_high_eur"] != bridge.loc[9, "range_high_eur"]
+                else float(bridge.loc[9, "range_high_eur"]),
             ],
         }
 
@@ -120,8 +150,15 @@ class AuditResults:
 def load_results(db_path: Path) -> AuditResults:
     con = connect(db_path, read_only=True)
     try:
-        frames = {key: con.execute(f"SELECT * FROM {view}").fetchdf() for key, view in VIEWS.items()}
-        frames.update({key: con.execute(f"SELECT * FROM {table}").fetchdf() for key, table in SOURCE_TABLES.items()})
+        frames = {
+            key: con.execute(f"SELECT * FROM {view}").fetchdf() for key, view in VIEWS.items()
+        }
+        frames.update(
+            {
+                key: con.execute(f"SELECT * FROM {table}").fetchdf()
+                for key, table in SOURCE_TABLES.items()
+            }
+        )
     finally:
         con.close()
     return AuditResults(frames)

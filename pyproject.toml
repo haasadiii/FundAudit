@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fundaudit"
-version = "2.0.0"
+version = "2.1.0"
 description = "FundAudit — automated investment fund valuation & NAV testing (LUXFUNDS – Equity Europe, 30 June 2026)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "FundAudit portfolio project" }]
+authors = [{ name = "Hamid Asadi" }]
 dependencies = [
     "pandas>=2.2",
     "duckdb>=1.0",
@@ -43,9 +43,14 @@ markers = [
 ]
 
 [tool.ruff]
-line-length = 160
+line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-# pyflakes (unused names, undefined names) and syntax errors; formatting is not enforced
-select = ["E9", "F"]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E501",  # long lines are left to the formatter (long strings and SQL stay intact)
+    "E741",  # short names such as `l` for a line are used deliberately in parsers
+    "E731",  # one small lambda assignment is kept for readability
+    "B905",  # zip() inputs are validated to equal length before they are zipped
+]

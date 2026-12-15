@@ -20,3 +20,6 @@ data/raw/evidence/livecharts/
 data/raw/evidence/rns/
 data/raw/evidence/secondary_prices.csv
 data/raw/evidence/terminal/
+
+# Static results page (built by scripts/build_site.py in the Pages workflow)
+_site/

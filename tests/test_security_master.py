@@ -12,7 +12,9 @@ from fundaudit.reference.security_master import (
 def test_security_master_loads_and_isins_valid(cfg):
     master = load_security_master(cfg.security_master)
     assert len(master) == 71
-    assert master["isin_checksum_valid"].all(), master.loc[~master["isin_checksum_valid"], "isin"].tolist()
+    assert master["isin_checksum_valid"].all(), master.loc[
+        ~master["isin_checksum_valid"], "isin"
+    ].tolist()
     assert master["isin"].is_unique
     assert master["yahoo_ticker"].is_unique
 
@@ -39,9 +41,20 @@ def test_roche_maps_to_participation_certificate(cfg):
 
 
 def _row(**kw):
-    base = {"currency": "EUR", "pdf_description": "X", "isin": "DE0007164600", "yahoo_ticker": "X.DE", "exchange_mic": "XETR",
-            "quote_currency": "EUR", "price_multiplier": 1.0, "domicile_iso2": "DE", "domicile_name": "Germany",
-            "sector": "Technologies", "mapping_method": "ANALYST", "manual_review_note": None}
+    base = {
+        "currency": "EUR",
+        "pdf_description": "X",
+        "isin": "DE0007164600",
+        "yahoo_ticker": "X.DE",
+        "exchange_mic": "XETR",
+        "quote_currency": "EUR",
+        "price_multiplier": 1.0,
+        "domicile_iso2": "DE",
+        "domicile_name": "Germany",
+        "sector": "Technologies",
+        "mapping_method": "ANALYST",
+        "manual_review_note": None,
+    }
     base.update(kw)
     return base
 

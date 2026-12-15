@@ -1,0 +1,2 @@
+exception_no,area,ref,item,amount_eur,status,severity,action
+1,Valuation,H057,"Beazley Plc (BEZ.L): no primary-source close; exposure EUR 3,372,848.80; bounded error EUR 4,297.88",4297.882709294415,NOT_VERIFIED (primary source) / secondary evidence: AGREED_SECONDARY_SOURCE / offer-price test: CORROBORATED,LOW,"OPEN: secondary vendor close and valuation-date dealing disclosures agree with the fund price, but they are not a licensed primary source. Confirm the LSE official closing price on Bloomberg or LSEG (docs/beazley_price_investigation.md) and file the export"

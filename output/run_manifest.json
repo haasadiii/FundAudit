@@ -1,0 +1,140 @@
+{
+  "config_sha256": "d71eb745f6355b2df218a809feb908db928c3403a45ca2979eed6f1a4079df39",
+  "extraction_warnings": [],
+  "finished_utc": "2026-12-15T09:46:48+00:00",
+  "fundaudit_version": "2.0.0",
+  "headline": {
+    "casting_passed": 36,
+    "casting_total": 36,
+    "classification_passed": 22,
+    "classification_total": 22,
+    "clearly_trivial_eur": 83644.4584425,
+    "controls_passed": 5,
+    "controls_total": 5,
+    "coverage_by_value": 0.9895413212578011,
+    "coverage_primary_by_value": 0.9895413212578009,
+    "coverage_secondary_by_value": 0.010458678742199185,
+    "evidence_tier_holdings": {
+      "NONE": 0,
+      "PRIMARY": 70,
+      "SECONDARY": 1
+    },
+    "exceptions_by_severity": {
+      "LOW": 1
+    },
+    "exceptions_total": 1,
+    "fx_effect_eur": -48572.20085081247,
+    "fx_status_counts": {
+      "AGREED": 5,
+      "WITHIN_TOLERANCE": 5
+    },
+    "holdings": 71,
+    "independent_nav_eur": 334529264.95992476,
+    "independent_nav_incl_secondary_eur": 334527589.1391074,
+    "mapping_status_counts": {
+      "NO_SOURCE_PRICE": 1,
+      "VERIFIED": 69,
+      "VERIFIED_MANUAL": 1
+    },
+    "materiality_assessment": "CLEARLY_TRIVIAL",
+    "nav_diff_eur": -48568.810075223446,
+    "nav_error_threshold_status": "WITHIN_THRESHOLD",
+    "nav_rel_diff": -0.0001451644585296341,
+    "navps_recalc_passed": 2,
+    "overall_materiality_eur": 1672889.16885,
+    "performance_materiality_eur": 1254666.8766375,
+    "price_effect_eur": 3.390775514068082,
+    "price_status_counts": {
+      "AGREED": 70,
+      "NOT_VERIFIED": 1
+    },
+    "pricing_difference_assessment": "CLEARLY_TRIVIAL",
+    "reported_nav_eur": 334577833.77,
+    "secondary_misstatement_range_eur": [
+      -4297.882709294415,
+      655.2520029103797
+    ],
+    "secondary_vendor_agreed": 13,
+    "secondary_vendor_compared": 13,
+    "secondary_vendor_reliability": "RELIABLE",
+    "share_classes": 2,
+    "unverified_exposure_assessment": "ABOVE_PERFORMANCE_MATERIALITY",
+    "unverified_holdings": 1,
+    "unverified_securities_eur": 3372848.8
+  },
+  "independent_validation": {
+    "PASS": 42,
+    "WARN": 1,
+    "checks": 43
+  },
+  "mode": "offline",
+  "outputs": {
+    "alt_evidence": "output/price_evidence.csv",
+    "exceptions": "output/exceptions.csv",
+    "memo": "output/audit_summary.md",
+    "nav_bridge": "output/nav_evidence_bridge.csv",
+    "validation_csv": "output/independent_validation.csv",
+    "validation_md": "output/independent_validation.md",
+    "valuation": "output/independent_valuation.csv",
+    "workpaper": "output/FundAudit_EQUITYEUROPE_20260630_workpaper.xlsx"
+  },
+  "packages": {
+    "duckdb": "2.0.1",
+    "openpyxl": "3.1.5",
+    "pandas": "3.0.5",
+    "pdfplumber": "0.11.10",
+    "requests": "2.34.2",
+    "streamlit": "1.68.0",
+    "yfinance": "1.8.0"
+  },
+  "python": "3.13.18",
+  "run_id": "20261215T094631Z",
+  "sources": [
+    {
+      "kind": "pdf",
+      "mode": "offline-cache",
+      "records": 71,
+      "retrieved_at_utc": "2026-12-14T20:21:32+00:00",
+      "sha256": "901159e5cf5207dbfe0ff8bdad390c9b254f048dcd36235c9feab68dc30d51a7",
+      "source": "Annual report (audited) \u2014 LUXFUNDS 30.06.2026",
+      "url": "https://www.luxfunds.lu/fileadmin/mediatheque/documents/lux_funds/luxfunds/0129_20260630_01A-W_ANG_LUXFUNDS.pdf"
+    },
+    {
+      "kind": "market_prices",
+      "mode": "offline-cache",
+      "records": 699,
+      "retrieved_at_utc": "2026-12-14T22:52:05+00:00",
+      "sha256": "9b0e70ce0b29ff4462553e53a7e169bfe423b2f9b6c755bc9ac00a4c13b05dd0",
+      "source": "Yahoo Finance (yfinance) closing prices",
+      "url": "https://finance.yahoo.com"
+    },
+    {
+      "kind": "fx_rates",
+      "mode": "offline-cache",
+      "records": 100,
+      "retrieved_at_utc": "2026-12-14T22:53:01+00:00",
+      "sha256": "846b410b432b4efe10aa51cfa8d81485129e049156d96150a14188bf153e8dd5",
+      "source": "ECB euro foreign exchange reference rates (EXR)",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.AUD+CAD+CHF+DKK+GBP+HKD+JPY+NOK+SEK+USD.EUR.SP00.A?startPeriod=2026-06-20&endPeriod=2026-07-03&format=csvdata"
+    },
+    {
+      "kind": "secondary_prices",
+      "mode": "offline-cache",
+      "records": 140,
+      "retrieved_at_utc": "2026-12-14T23:33:42+00:00",
+      "sha256": "72ac05c11f80391e0ff0f872a6629767fa9cdac486cdac0346223410761ad4a1",
+      "source": "LiveCharts end-of-day history (secondary vendor, reliability-tested)",
+      "url": "https://www.livecharts.co.uk"
+    },
+    {
+      "kind": "dealing_disclosures",
+      "mode": "offline-cache",
+      "records": 148,
+      "retrieved_at_utc": "2026-12-14T23:33:42+00:00",
+      "sha256": "0a1daecf15e88357447fb3ec7124f4e6e9292aeb82fadaeb7932a6ea0d19510c",
+      "source": "Takeover Code Form 8 dealing disclosures (RNS via Investegate)",
+      "url": "https://www.investegate.co.uk"
+    }
+  ],
+  "started_utc": "2026-12-15T09:46:31+00:00"
+}

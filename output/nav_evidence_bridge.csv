@@ -1,0 +1,10 @@
+step,line_item,amount_eur,nav_eur,range_low_eur,range_high_eur,assessment,evidence
+1,"Reported NAV (audited annual report, statement of net assets)",,334577833.77,,,,PDF p.20
+2,Price effect: 70 holdings re-priced at primary-source closes (fund FX rates),3.390775514068082,,,,,"Yahoo Finance unadjusted Close, 30-Jun-2026"
+3,FX effect: ECB reference rates instead of fund closing rates (primary-priced holdings),-48572.20085081247,,,,,ECB EXR 30-Jun-2026 vs note 2 k)
+4,Independent NAV: primary evidence (holdings without primary close at reported value),,334529264.95992476,,,CLEARLY_TRIVIAL,v_nav_independent (baseline)
+5,Price effect: 1 holding(s) at secondary-source close (fund FX rates),0.07545367674902081,,,,,"Secondary vendor, reliability-tested; Form 8 dealing range"
+6,FX effect on secondary-evidence holding(s): ECB vs fund rate,-1675.8962710537548,,,,,ECB EXR
+7,Independent NAV: including secondary evidence,,334527589.1391074,,,CLEARLY_TRIVIAL,Supplementary; does not replace step 4
+8,Residual securities with no independent price evidence,0.0,,,,BELOW_PERFORMANCE_MATERIALITY,
+9,Possible misstatement on secondary-evidence holding(s): fund price vs lowest / highest price traded on the valuation date,,,-4297.882709294415,655.2520029103797,CLEARLY_TRIVIAL,"Takeover Code Form 8 disclosures (RNS), dealing date 30-Jun-2026"

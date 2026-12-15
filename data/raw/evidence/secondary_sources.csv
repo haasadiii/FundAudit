@@ -1,0 +1,16 @@
+yahoo_ticker,symbol,role,status,pages_fetched,url
+BEZ.L,BEZ,TARGET,FOUND,3,https://www.livecharts.co.uk/share_prices/historic-data-BEZ-start-60
+AZN.L,AZN,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-AZN-start-120
+BNZL.L,BNZL,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-BNZL-start-120
+GSK.L,GSK,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-GSK-start-120
+HLMA.L,HLMA,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-HLMA-start-120
+HSBA.L,HSBA,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-HSBA-start-120
+III.L,III,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-III-start-120
+NG.L,NG.,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-NG.-start-120
+PRU.L,PRU,RELIABILITY_SAMPLE,FOUND,4,https://www.livecharts.co.uk/share_prices/historic-data-PRU-start-90
+RIO.L,RIO,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-RIO-start-120
+RR.L,RR.,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-RR.-start-120
+SHEL.L,SHEL,RELIABILITY_SAMPLE,NO_HISTORY,1,https://www.livecharts.co.uk/share_prices/historic-data-SHEL-start-0
+SSE.L,SSE,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-SSE-start-120
+STJ.L,STJ,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-STJ-start-120
+ULVR.L,ULVR,RELIABILITY_SAMPLE,FOUND,5,https://www.livecharts.co.uk/share_prices/historic-data-ULVR-start-120

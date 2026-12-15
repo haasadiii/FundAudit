@@ -1,0 +1,107 @@
+# FundAudit engagement configuration
+# ---------------------------------------------------------------------------
+# Every number used as an audit *target* or *threshold* lives here, not in code.
+# Control totals are independent expectations supplied to the engagement team;
+# the pipeline never copies them into results — it re-derives every figure from
+# the source document and market data and then compares against these targets.
+
+[engagement]
+client = "LUXFUNDS SICAV"
+sub_fund = "LUXFUNDS - EQUITY EUROPE"
+valuation_date = "2026-06-30"
+period_start = "2025-07-01"
+base_currency = "EUR"
+fund_type = "UCITS equity sub-fund"
+
+[source.annual_report]
+url = "https://www.luxfunds.lu/fileadmin/mediatheque/documents/lux_funds/luxfunds/0129_20260630_01A-W_ANG_LUXFUNDS.pdf"
+local_path = "data/raw/annual_report/luxfunds_annual_report_20260630.pdf"
+# Pinned SHA-256 of the audited report used for this engagement. If the issuer
+# replaces the file, the pipeline stops rather than silently testing a new document.
+sha256 = "901159e5cf5207dbfe0ff8bdad390c9b254f048dcd36235c9feab68dc30d51a7"
+# Printed page numbers ("Annual report NN") expected for the sub-fund statements.
+pages_net_assets = 20
+pages_operations = 21
+pages_statistics = 22
+pages_investments = [23, 24]
+pages_classification = 25
+pages_notes = [128, 129, 130]
+
+[source.ecb]
+# ECB Data Portal SDMX REST API — euro foreign exchange reference rates (EXR)
+base_url = "https://data-api.ecb.europa.eu/service/data/EXR"
+lookback_days = 10
+
+[source.yahoo]
+lookback_days = 10
+# Prices are retrieved up to the run date so that corporate actions (splits)
+# occurring after the valuation date can be detected and reversed.
+request_pause_seconds = 0.25
+max_retries = 3
+
+[source.alt_evidence]
+# Secondary price evidence for holdings with no primary-source close on the
+# valuation date (e.g. delisted afterwards). Targets and the vendor reliability
+# sample are listed in data/reference/alt_evidence_targets.csv.
+enabled = true
+livecharts_url = "https://www.livecharts.co.uk/share_prices/historic-data-{symbol}-start-{offset}"
+livecharts_page_size = 30
+livecharts_max_offset = 300
+investegate_listing_url = "https://www.investegate.co.uk/company/{tidm}?page={page}"
+# Form 8 dealing disclosures are due by 3.30 pm on the next business day;
+# scan announcements published up to N calendar days after the valuation date.
+disclosure_publication_days = 3
+request_pause_seconds = 0.7
+window_before_days = 10
+window_after_days = 5
+
+[paths]
+security_master = "data/reference/security_master.csv"
+manual_evidence = "data/reference/manual_price_evidence.csv"
+alt_evidence_targets = "data/reference/alt_evidence_targets.csv"
+raw_market_dir = "data/raw/market"
+processed_dir = "data/processed"
+warehouse = "data/warehouse/fundaudit.duckdb"
+output_dir = "output"
+
+[control_totals]
+# Reported values provided as independent validation targets (EUR).
+securities_market_value = 322492819.90
+securities_acquisition_cost = 294356357.08
+cash_at_banks = 19919446.53
+other_net_assets = -7834432.66
+total_net_assets = 334577833.77
+
+[materiality]
+# Benchmark: total net assets (common for investment funds).
+benchmark = "total_net_assets"
+overall_pct = 0.005                     # 0.5% of NAV
+performance_pct_of_overall = 0.75       # performance materiality = 75% of OM
+clearly_trivial_pct_of_overall = 0.05   # clearly trivial = 5% of OM
+
+[tolerances]
+control_total_abs_eur = 0.005     # extracted vs. control total: must agree to the cent
+casting_abs_eur = 0.05            # footing of printed 2-dp amounts (rounding allowance)
+price_agree_rel = 0.0010          # |price diff| <= 10 bp  -> AGREED
+price_exception_rel = 0.0050      # |price diff| >  50 bp  -> EXCEPTION (between: WITHIN_TOLERANCE)
+fx_agree_rel = 0.0010             # ECB vs. fund rate <= 10 bp -> AGREED
+fx_exception_rel = 0.0050         # > 50 bp -> EXCEPTION
+nav_per_share_rounding = 0.005    # NAV per share is published to 2 decimals
+# CSSF Circular 24/856 lets UCITS set NAV-error tolerance thresholds within 0.5%-1%
+# of NAV. The fund's own documented threshold should be obtained; 0.5% is the
+# conservative default used here.
+nav_error_threshold_rel = 0.005
+pct_nav_rounding = 0.005          # % of NAV column printed to 2 decimals (half a printed unit)
+# Per-holding % of NAV: tolerance of one printed unit. The report footnote states
+# that minor differences may arise from rounding in the calculation of percentages.
+pct_nav_tolerance = 0.01
+stale_price_days = 0              # last close older than the valuation date -> flagged
+classification_abs_pct = 0.015    # sector / country % tolerance (sum of rounded lines)
+name_similarity_min = 0.80        # Jaro-Winkler threshold for automated name match
+pending_deal_max_discount = 0.05  # alternative procedure: price vs. offer consideration
+# Secondary price source: minimum number of holdings on which the vendor must be
+# reliability-tested against the primary source (all must agree within price_agree_rel).
+secondary_reliability_min_sample = 5
+# Fund price inside the range of prices actually traded on the valuation date
+# (Form 8 dealing disclosures), allowing this relative tolerance at the edges.
+dealing_range_tolerance_rel = 0.0010

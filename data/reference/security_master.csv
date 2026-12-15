@@ -1,0 +1,72 @@
+currency,pdf_description,isin,yahoo_ticker,exchange_mic,quote_currency,price_multiplier,domicile_iso2,domicile_name,sector,mapping_method,manual_review_note
+CHF,Avolta AG Reg,CH0023405456,AVOL.SW,XSWX,CHF,1,CH,Switzerland,Cyclical consumer goods,ANALYST,Formerly Dufry AG (renamed 2023)
+CHF,Co Financière Richemont SA,CH0210483332,CFR.SW,XSWX,CHF,1,CH,Switzerland,Cyclical consumer goods,ANALYST,
+CHF,Nestlé SA Reg,CH0038863350,NESN.SW,XSWX,CHF,1,CH,Switzerland,Non-cyclical consumer goods,ANALYST,
+CHF,Novartis AG Reg,CH0012005267,NOVN.SW,XSWX,CHF,1,CH,Switzerland,Healthcare,ANALYST,
+CHF,Roche Holding Ltd Partizsch,CH1499059983,ROP.SW,XSWX,CHF,1,CH,Switzerland,Healthcare,ANALYST_MANUAL_REVIEW,"Instrument change: the non-voting Genussschein line ROG (ISIN CH0012032048) last traded on SIX on 16-Mar-2026 and was exchanged 1:1 into participation certificates trading as ROP (ISIN CH1499059983) from 17-Mar-2026 (Roche investor update 16-Mar-2026). 'Partizsch' in the report = Partizipationsschein. Yahoo ROG.SW returns HTTP 404; RO.SW is the voting bearer share (different instrument, ~1.9% price gap) and was rejected."
+CHF,UBS Group Inc,CH0244767585,UBSG.SW,XSWX,CHF,1,CH,Switzerland,Financials,ANALYST,Report description "UBS Group Inc"; issuer legal name UBS Group AG
+DKK,Novo Nordisk AS B,DK0062498333,NOVO-B.CO,XCSE,DKK,1,DK,Denmark,Healthcare,ANALYST,ISIN reflects the 2023 share split line
+EUR,Air Liquide SA,FR0000120073,AI.PA,XPAR,EUR,1,FR,France,Raw materials,ANALYST,
+EUR,Airbus SE,NL0000235190,AIR.PA,XPAR,EUR,1,NL,The Netherlands,Industrials,ANALYST,Multiple EU listings (Paris/Frankfurt/Madrid); Euronext Paris taken as primary market
+EUR,Allianz SE Reg,DE0008404005,ALV.DE,XETR,EUR,1,DE,Germany,Financials,ANALYST,
+EUR,Anheuser-Busch InBev SA,BE0974293251,ABI.BR,XBRU,EUR,1,BE,Belgium,Non-cyclical consumer goods,ANALYST,
+EUR,Argenx SE,NL0010832176,ARGX.BR,XBRU,EUR,1,NL,The Netherlands,Healthcare,ANALYST,Euronext Brussels EUR line used; Nasdaq ADR line not used
+EUR,ASML Holding NV,NL0010273215,ASML.AS,XAMS,EUR,1,NL,The Netherlands,Technologies,ANALYST,
+EUR,Axa SA,FR0000120628,CS.PA,XPAR,EUR,1,FR,France,Financials,ANALYST,
+EUR,Banco Bilbao Vizcaya Argent SA Reg,ES0113211835,BBVA.MC,XMAD,EUR,1,ES,Spain,Financials,ANALYST,
+EUR,Banco Santander Reg SA,ES0113900J37,SAN.MC,XMAD,EUR,1,ES,Spain,Financials,ANALYST,
+EUR,Bawag Group AG Bearer,AT0000BAWAG2,BG.VI,XWBO,EUR,1,AT,Austria,Financials,ANALYST,
+EUR,BE Semiconductor Industries NV Reg,NL0012866412,BESI.AS,XAMS,EUR,1,NL,The Netherlands,Technologies,ANALYST,
+EUR,Beiersdorf AG,DE0005200000,BEI.DE,XETR,EUR,1,DE,Germany,Non-cyclical consumer goods,ANALYST,
+EUR,Bureau Veritas SA,FR0006174348,BVI.PA,XPAR,EUR,1,FR,France,Industrials,ANALYST,
+EUR,Crédit Agricole SA,FR0000045072,ACA.PA,XPAR,EUR,1,FR,France,Financials,ANALYST,
+EUR,Dassault Aviation SA,FR0014004L86,AM.PA,XPAR,EUR,1,FR,France,Industrials,ANALYST,ISIN reflects the 2021 10-for-1 share split line
+EUR,Deutsche Boerse AG Reg,DE0005810055,DB1.DE,XETR,EUR,1,DE,Germany,Financials,ANALYST,
+EUR,Deutsche Telekom AG Reg,DE0005557508,DTE.DE,XETR,EUR,1,DE,Germany,Telecommunications services,ANALYST,
+EUR,EssilorLuxottica SA,FR0000121667,EL.PA,XPAR,EUR,1,FR,France,Cyclical consumer goods,ANALYST,
+EUR,Euronext NV,NL0006294274,ENX.PA,XPAR,EUR,1,NL,The Netherlands,Financials,ANALYST,Primary listing Euronext Paris
+EUR,Ferrari NV,NL0011585146,RACE.MI,XMIL,EUR,1,NL,The Netherlands,Cyclical consumer goods,ANALYST,Euronext Milan EUR line used; NYSE line not used
+EUR,Ferrovial NV,NL0015001FS8,FER.MC,XMAD,EUR,1,NL,The Netherlands,Industrials,ANALYST,Redomiciled to the Netherlands in 2023; Spanish exchanges (BME) price used as primary EUR market
+EUR,Fraport AG,DE0005773303,FRA.DE,XETR,EUR,1,DE,Germany,Industrials,ANALYST,
+EUR,Gaztransport et technigaz SA,FR0011726835,GTT.PA,XPAR,EUR,1,FR,France,Energy,ANALYST,
+EUR,Henkel AG & Co KGaA Pref,DE0006048432,HEN3.DE,XETR,EUR,1,DE,Germany,Raw materials,ANALYST,Preference share line (HEN3); ordinary line HEN not used
+EUR,Hermes Intl SA,FR0000052292,RMS.PA,XPAR,EUR,1,FR,France,Cyclical consumer goods,ANALYST,
+EUR,Iberdrola SA,ES0144580Y14,IBE.MC,XMAD,EUR,1,ES,Spain,Utilities,ANALYST,
+EUR,Infineon Technologies AG Reg,DE0006231004,IFX.DE,XETR,EUR,1,DE,Germany,Technologies,ANALYST,
+EUR,ING Groep NV,NL0011821202,INGA.AS,XAMS,EUR,1,NL,The Netherlands,Financials,ANALYST,
+EUR,L'Oréal SA,FR0000120321,OR.PA,XPAR,EUR,1,FR,France,Non-cyclical consumer goods,ANALYST,
+EUR,LVMH Moët Hennessy L Vuit SE,FR0000121014,MC.PA,XPAR,EUR,1,FR,France,Cyclical consumer goods,ANALYST,
+EUR,Naturgy Energy Group SA,ES0116870314,NTGY.MC,XMAD,EUR,1,ES,Spain,Utilities,ANALYST,
+EUR,Orange SA,FR0000133308,ORA.PA,XPAR,EUR,1,FR,France,Telecommunications services,ANALYST,
+EUR,Prosus NV N Reg,NL0013654783,PRX.AS,XAMS,EUR,1,NL,The Netherlands,Technologies,ANALYST,
+EUR,Rheinmetall AG,DE0007030033,RHM.DE,XETR,EUR,1,DE,Germany,Industrials,ANALYST,
+EUR,SAFRAN SA,FR0000073272,SAF.PA,XPAR,EUR,1,FR,France,Industrials,ANALYST,
+EUR,Sanofi SA,FR0000120578,SAN.PA,XPAR,EUR,1,FR,France,Healthcare,ANALYST,
+EUR,SAP SE,DE0007164600,SAP.DE,XETR,EUR,1,DE,Germany,Technologies,ANALYST,
+EUR,Schneider Electric SE,FR0000121972,SU.PA,XPAR,EUR,1,FR,France,Industrials,ANALYST,
+EUR,Siemens AG Reg,DE0007236101,SIE.DE,XETR,EUR,1,DE,Germany,Industrials,ANALYST,
+EUR,Siemens Energy AG,DE000ENER6Y0,ENR.DE,XETR,EUR,1,DE,Germany,Energy,ANALYST,
+EUR,Société Générale SA,FR0000130809,GLE.PA,XPAR,EUR,1,FR,France,Financials,ANALYST,
+EUR,Spie SAS,FR0012757854,SPIE.PA,XPAR,EUR,1,FR,France,Industrials,ANALYST,
+EUR,Symrise AG,DE000SYM9999,SY1.DE,XETR,EUR,1,DE,Germany,Raw materials,ANALYST,
+EUR,Totalenergies SE,FR0000120271,TTE.PA,XPAR,EUR,1,FR,France,Energy,ANALYST,
+EUR,UCB,BE0003739530,UCB.BR,XBRU,EUR,1,BE,Belgium,Healthcare,ANALYST,
+EUR,Unicredit SpA Reg,IT0005239360,UCG.MI,XMIL,EUR,1,IT,Italy,Financials,ANALYST,
+EUR,Veolia Environnement SA,FR0000124141,VIE.PA,XPAR,EUR,1,FR,France,Utilities,ANALYST,
+GBP,3i Group Plc,GB00B1YW4409,III.L,XLON,GBp,0.01,GB,United Kingdom,Financials,ANALYST,LSE quotes in pence (GBp): multiplier 0.01 converts to GBP
+GBP,AstraZeneca Plc,GB0009895292,AZN.L,XLON,GBp,0.01,GB,United Kingdom,Healthcare,ANALYST,LSE quotes in pence (GBp)
+GBP,Beazley Plc,GB00BYQ0JC66,BEZ.L,XLON,GBp,0.01,GB,United Kingdom,Financials,ANALYST_MANUAL_REVIEW,"ISIN GB00BYQ0JC66 / SEDOL BYQ0JC6 / LEI 213800VTOMUWD41GIT12 confirmed by the LSE cancellation notice (RNS 02-Oct-2026). Acquired by Zurich Insurance Group via scheme of arrangement (Rule 2.7 announcement 02-Mar-2026; effective 01-Oct-2026; 1,310p cash); dealings suspended 01-Oct-2026, admission to trading cancelled 08:00 02-Oct-2026. Yahoo holds no BEZ.L history for June 2026, so the valuation-date price is tested with secondary evidence (data/reference/alt_evidence_targets.csv)."
+GBP,Bunzl Plc,GB00B0744B38,BNZL.L,XLON,GBp,0.01,GB,United Kingdom,Industrials,ANALYST,LSE quotes in pence (GBp)
+GBP,GSK Plc,GB00BN7SWP63,GSK.L,XLON,GBp,0.01,GB,United Kingdom,Healthcare,ANALYST,ISIN reflects the 2022 share consolidation line; LSE quotes in pence
+GBP,Halma Plc,GB0004052071,HLMA.L,XLON,GBp,0.01,GB,United Kingdom,Technologies,ANALYST,LSE quotes in pence (GBp)
+GBP,HSBC Holdings Plc,GB0005405286,HSBA.L,XLON,GBp,0.01,GB,United Kingdom,Financials,ANALYST,LSE GBp line used (HK line not used)
+GBP,National Grid Plc Reg,GB00BDR05C01,NG.L,XLON,GBp,0.01,GB,United Kingdom,Utilities,ANALYST,LSE quotes in pence (GBp)
+GBP,Prudential Plc,GB0007099541,PRU.L,XLON,GBp,0.01,GB,United Kingdom,Financials,ANALYST,LSE GBp line used (HK line not used)
+GBP,Rio Tinto Plc,GB0007188757,RIO.L,XLON,GBp,0.01,GB,United Kingdom,Raw materials,ANALYST,Rio Tinto plc (UK) line; Rio Tinto Ltd (ASX) not used
+GBP,Rolls-Royce Holdings PLC,GB00B63H8491,RR.L,XLON,GBp,0.01,GB,United Kingdom,Industrials,ANALYST,LSE quotes in pence (GBp)
+GBP,Shell Plc,GB00BP6MXD84,SHEL.L,XLON,GBp,0.01,GB,United Kingdom,Energy,ANALYST,LSE GBp line used (Amsterdam EUR line not used)
+GBP,SSE Plc,GB0007908733,SSE.L,XLON,GBp,0.01,GB,United Kingdom,Utilities,ANALYST,LSE quotes in pence (GBp)
+GBP,St James's Place Plc,GB0007669376,STJ.L,XLON,GBp,0.01,GB,United Kingdom,Financials,ANALYST,LSE quotes in pence (GBp)
+GBP,Unilever Plc,GB00B10RZP78,ULVR.L,XLON,GBp,0.01,GB,United Kingdom,Non-cyclical consumer goods,ANALYST,LSE GBp line used (Amsterdam EUR line not used)
+SEK,Atlas Copco AB A,SE0017486889,ATCO-A.ST,XSTO,SEK,1,SE,Sweden,Industrials,ANALYST,A-share line (ATCO-A); B-share line not used
+USD,Spotify Technology SA Reg,LU1778762911,SPOT,XNYS,USD,1,LU,Luxembourg,Technologies,ANALYST,Sole listing NYSE (USD); issuer domiciled in Luxembourg

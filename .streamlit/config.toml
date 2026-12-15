@@ -1,0 +1,7 @@
+[theme]
+# Chart colours are tuned and validated for the light surface.
+base = "light"
+primaryColor = "#257de0"
+
+[browser]
+gatherUsageStats = false

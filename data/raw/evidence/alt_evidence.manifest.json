@@ -1,0 +1,17 @@
+{
+  "disclosures_included": 16,
+  "disclosures_indexed": 54,
+  "mode": "live",
+  "reliability_sample": 14,
+  "retrieved_at_utc": "2026-12-14T23:33:42+00:00",
+  "sha256": {
+    "dealing_disclosures.csv": "0a1daecf15e88357447fb3ec7124f4e6e9292aeb82fadaeb7932a6ea0d19510c",
+    "dealing_disclosures_index.csv": "b37afa665c4975ddcc81616d197268652054d1eccb6f0b1f6451965afbed2858",
+    "secondary_prices.csv": "72ac05c11f80391e0ff0f872a6629767fa9cdac486cdac0346223410761ad4a1",
+    "secondary_sources.csv": "d32c4410de2cb3ce2a4e8673445264e407d210dcdf13c0633df3b4aeb9c892b6"
+  },
+  "source": "LiveCharts end-of-day history; Takeover Code Form 8 disclosures (RNS via Investegate)",
+  "targets": [
+    "Beazley Plc"
+  ]
+}

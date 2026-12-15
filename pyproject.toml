@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fundaudit"
+version = "2.0.0"
+description = "FundAudit — automated investment fund valuation & NAV testing (LUXFUNDS – Equity Europe, 30 June 2026)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "FundAudit portfolio project" }]
+dependencies = [
+    "pandas>=2.2",
+    "duckdb>=1.0",
+    "pdfplumber>=0.11",
+    "yfinance>=0.2.54",
+    "requests>=2.31",
+    "openpyxl>=3.1",
+    "streamlit>=1.35",
+    "altair>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+fundaudit = "fundaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fundaudit = ["sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: needs the downloaded annual report PDF and the cached market data in data/raw",
+    "network: calls live Yahoo Finance / ECB endpoints (deselect with -m 'not network')",
+    "duckdb: needs DuckDB (SQL audit procedures and the warehouse); skipped automatically if DuckDB is not installed",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+
+[tool.ruff.lint]
+# pyflakes (unused names, undefined names) and syntax errors; formatting is not enforced
+select = ["E9", "F"]

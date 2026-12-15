@@ -1,0 +1,21 @@
+{
+  "history_window": [
+    "2026-06-20",
+    "2026-12-15"
+  ],
+  "mode": "live",
+  "retrieved_at_utc": "2026-12-14T22:52:05+00:00",
+  "sha256": {
+    "yahoo_metadata.csv": "74d6080f0f90deab868f2e104b5808ba2b76b43ad76fd80ec6311d0cc0f2fc3f",
+    "yahoo_prices.csv": "9b0e70ce0b29ff4462553e53a7e169bfe423b2f9b6c755bc9ac00a4c13b05dd0",
+    "yahoo_splits.csv": "452f9160cc1f6a70b1b6d77ce1156084d7edec60b53412161c0bdacd7484af55"
+  },
+  "source": "Yahoo Finance via yfinance (unadjusted Close, split events to run date)",
+  "stored_price_window": [
+    "2026-06-20",
+    "2026-07-05"
+  ],
+  "tickers_ok": 70,
+  "tickers_requested": 71,
+  "yfinance_version": "1.8.0"
+}

@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.DS_Store
+
+# rebuilt on every run
+data/warehouse/*.duckdb
+data/warehouse/*.wal
+
+# third-party content: downloaded at run time (hash-pinned), not redistributed
+data/raw/annual_report/*.pdf
+data/raw/market/yahoo_*.csv
+dist/
+
+# secondary price evidence: vendor pages and RNS pages are third-party content (re-created by `fundaudit fetch`);
+# the parsed dealing disclosures, their index and the evidence manifest (with SHA-256 of every page) are kept
+data/raw/evidence/livecharts/
+data/raw/evidence/rns/
+data/raw/evidence/secondary_prices.csv
+data/raw/evidence/terminal/

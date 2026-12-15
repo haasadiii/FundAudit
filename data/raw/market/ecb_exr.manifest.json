@@ -1,0 +1,20 @@
+{
+  "currencies": [
+    "AUD",
+    "CAD",
+    "CHF",
+    "DKK",
+    "GBP",
+    "HKD",
+    "JPY",
+    "NOK",
+    "SEK",
+    "USD"
+  ],
+  "http_status": 200,
+  "mode": "live",
+  "retrieved_at_utc": "2026-12-14T22:53:01+00:00",
+  "sha256": "846b410b432b4efe10aa51cfa8d81485129e049156d96150a14188bf153e8dd5",
+  "source": "ECB Data Portal \u2014 EXR euro foreign exchange reference rates",
+  "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.AUD+CAD+CHF+DKK+GBP+HKD+JPY+NOK+SEK+USD.EUR.SP00.A?startPeriod=2026-06-20&endPeriod=2026-07-03&format=csvdata"
+}

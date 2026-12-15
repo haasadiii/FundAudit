@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also download the sources and run the full engagement (calls luxfunds.lu, Yahoo, ECB, LiveCharts, Investegate)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit + SQL tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests app
+      # The annual report and the Yahoo cache are third-party content and are not committed,
+      # so tests marked `integration` skip here; they run in the `live` job below.
+      - name: Tests (no network, no cached sources)
+        run: pytest -m "not network and not integration"
+
+  no-duckdb:
+    name: Reviewer tier without DuckDB
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install, then remove DuckDB
+        run: |
+          pip install -e ".[dev]"
+          pip uninstall -y duckdb
+      - name: Validation module and parsers must work without DuckDB
+        run: pytest -m "not network and not duckdb and not integration"
+
+  live:
+    name: Full engagement on live sources
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install (pinned versions of the reported run)
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]"
+      - name: Download sources and run (stops if the report's SHA-256 changed)
+        run: python -m fundaudit run
+      - name: Independent re-performance
+        run: python -m fundaudit validate
+      - name: All tests, including integration and live endpoints
+        run: pytest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fundaudit-output
+          path: output/

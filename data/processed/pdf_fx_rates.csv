@@ -1,0 +1,13 @@
+base_currency,quote_currency,currency_name,rate,rate_decimals,page,pdf_index,line_no,raw_line
+EUR,AUD,Australian Dollar,1.6499711,7,130,130,11,1 EUR = 1.6499711 AUD Australian Dollar
+EUR,CAD,Canadian Dollar,1.6216017,7,130,130,12,1.6216017 CAD Canadian Dollar
+EUR,CHF,Swiss Franc,0.9220816,7,130,130,13,0.9220816 CHF Swiss Franc
+EUR,DKK,Danish Krona,7.4749595,7,130,130,14,7.4749595 DKK Danish Krona
+EUR,GBP,Pound Sterling,0.8613518,7,130,130,15,0.8613518 GBP Pound Sterling
+EUR,HKD,Hong Kong Dollar,8.9643617,7,130,130,16,8.9643617 HKD Hong Kong Dollar
+EUR,JPY,Japanese Yen,185.7651955,7,130,130,17,185.7651955 JPY Japanese Yen
+EUR,NOK,Norwegian Krona,11.3096599,7,130,130,18,11.3096599 NOK Norwegian Krona
+EUR,SEK,Swedish Krona,11.0652080,7,130,130,19,11.0652080 SEK Swedish Krona
+EUR,USD,US Dollar,1.1431000,7,130,130,20,1.1431000 USD US Dollar
+USD,CAD,Canadian Dollar,1.4186000,7,130,130,21,1 USD = 1.4186000 CAD Canadian Dollar
+USD,EUR,Euro,0.8748141,7,130,130,22,0.8748141 EUR Euro

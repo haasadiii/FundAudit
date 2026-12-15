@@ -33,9 +33,9 @@ def normalise_text(text: str) -> str:
 
 @dataclass(frozen=True)
 class PageText:
-    pdf_index: int           # 0-based index in the PDF file
+    pdf_index: int  # 0-based index in the PDF file
     printed_page: int | None  # page number printed in the header
-    lines: tuple[str, ...]   # normalised, non-empty text lines
+    lines: tuple[str, ...]  # normalised, non-empty text lines
 
     @property
     def header(self) -> tuple[str, ...]:
@@ -43,11 +43,7 @@ class PageText:
 
     def is_section(self, sub_fund: str, title_prefix: str) -> bool:
         head = [line.strip() for line in self.header]
-        return (
-            len(head) >= 3
-            and head[1] == sub_fund
-            and head[2].startswith(title_prefix)
-        )
+        return len(head) >= 3 and head[1] == sub_fund and head[2].startswith(title_prefix)
 
 
 def read_pages(pdf_path: Path) -> list[PageText]:
@@ -72,6 +68,8 @@ def find_section_pages(pages: list[PageText], sub_fund: str, title_prefix: str) 
     return [p for p in pages if p.is_section(sub_fund, title_prefix)]
 
 
-def pages_by_printed_number(pages: list[PageText], numbers: tuple[int, ...] | list[int]) -> list[PageText]:
+def pages_by_printed_number(
+    pages: list[PageText], numbers: tuple[int, ...] | list[int]
+) -> list[PageText]:
     wanted = set(numbers)
     return [p for p in pages if p.printed_page in wanted]

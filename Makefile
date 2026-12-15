@@ -1,4 +1,4 @@
-.PHONY: install fetch run run-offline validate test test-unit test-no-duckdb test-all lint app clean
+.PHONY: install fetch run run-offline validate test test-unit test-no-duckdb test-all lint format site app clean
 
 install:            ## install package + dev dependencies
 	pip install -e ".[dev]"
@@ -27,8 +27,15 @@ test-no-duckdb:     ## tier for a reviewer without DuckDB: parsers, validation h
 test-all:           ## includes live re-verification against ECB and Yahoo
 	pytest
 
-lint:
-	ruff check src tests app
+lint:               ## lint and check formatting
+	ruff check src tests app scripts
+	ruff format --check src tests app scripts
+
+format:             ## apply the formatter
+	ruff format src tests app scripts
+
+site:               ## build the static results page into _site/
+	python scripts/build_site.py output _site
 
 app:                ## Streamlit dashboard
 	streamlit run app/streamlit_app.py

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import io
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pandas as pd
 
@@ -56,7 +56,9 @@ def parse_ecb_csv(text: str) -> pd.DataFrame:
     return df.sort_values(["currency", "rate_date"]).reset_index(drop=True)
 
 
-def fetch_ecb_rates(cfg: Config, currencies: list[str], offline: bool = False) -> tuple[pd.DataFrame, dict]:
+def fetch_ecb_rates(
+    cfg: Config, currencies: list[str], offline: bool = False
+) -> tuple[pd.DataFrame, dict]:
     raw_dir = cfg.raw_market_dir
     raw_path = raw_dir / RAW_CSV
     manifest_path = raw_dir / MANIFEST
@@ -73,7 +75,9 @@ def fetch_ecb_rates(cfg: Config, currencies: list[str], offline: bool = False) -
         end = cfg.valuation_date + timedelta(days=3)
         url, params = build_url(cfg.ecb_base_url, currencies, start, end)
         log.info("Fetching ECB reference rates %s %s", url, params)
-        response = make_session().get(url, params=params, timeout=60, headers={"Accept": "text/csv"})
+        response = make_session().get(
+            url, params=params, timeout=60, headers={"Accept": "text/csv"}
+        )
         response.raise_for_status()
         text = response.text
         raw_dir.mkdir(parents=True, exist_ok=True)
@@ -82,7 +86,7 @@ def fetch_ecb_rates(cfg: Config, currencies: list[str], offline: bool = False) -
             "source": "ECB Data Portal — EXR euro foreign exchange reference rates",
             "url": response.url,
             "currencies": currencies,
-            "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "retrieved_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
             "sha256": sha256_bytes(text.encode("utf-8")),
             "http_status": response.status_code,
             "mode": "live",

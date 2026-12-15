@@ -1,10 +1,31 @@
-# FundAudit — Automated Investment Fund Valuation & NAV Testing
+# FundAudit: independent fund valuation and NAV re-performance
 
-Independent, reproducible re-performance of the **portfolio valuation and net asset value** of
-**LUXFUNDS – EQUITY EUROPE** (Luxembourg UCITS) as at **30 June 2026**, built from the fund's
-audited annual report, Yahoo Finance closing prices and ECB euro reference rates.
+[![CI](https://github.com/haasadiii/FundAudit/actions/workflows/ci.yml/badge.svg)](https://github.com/haasadiii/FundAudit/actions/workflows/ci.yml)
+[![Results page](https://img.shields.io/badge/results-online-1d6b58)](https://haasadiii.github.io/FundAudit/)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-**Version 2.0.0** · [Changelog](CHANGELOG.md) · [Release notes](docs/release_notes_v2.0.0.md) · [Methodology](docs/methodology.md) · [Beazley investigation](docs/beazley_price_investigation.md)
+FundAudit recomputes the **portfolio valuation and net asset value** of **LUXFUNDS – Equity Europe**, a
+Luxembourg UCITS equity fund, at **30 June 2026**. It starts from the fund's audited annual report and uses
+only public market data. It works the way an auditor would: agree control totals, price every holding
+independently, test FX rates, rebuild the NAV, and check the whole method a second time with separate code.
+
+**[▶ View the results online](https://haasadiii.github.io/FundAudit/)**. The page is built from the files in `output/`.
+
+**At a glance**
+
+- **Independent NAV EUR 334,529,264.96** against a reported EUR 334,577,833.77: a difference of
+  **−0.0145 %**, clearly trivial. Prices explain only EUR +3.39 of it; the rest comes from the time of day
+  at which FX rates are fixed.
+- **70 of 71 holdings priced independently**, all agreeing within 0.0006 bp. The one exception, Beazley, was
+  delisted after the valuation date. Secondary evidence bounds its possible error to EUR −4,297.88 … +655.25,
+  and it stays an open item rather than being forced to agree.
+- **5/5 control totals** agree to the cent, **36/36** casting checks pass and **71/71** holdings are extracted
+  from the PDF with no unparsed lines.
+- **A second implementation** in pure Python, without the SQL engine, re-performs 43 checks: 42 pass and
+  1 warning.
+
+**Version 2.1.0** · [Changelog](CHANGELOG.md) · [Release notes](docs/release_notes_v2.0.0.md) · [Methodology](docs/methodology.md) · [Beazley investigation](docs/beazley_price_investigation.md)
 
 Python · pandas · SQL / DuckDB · pdfplumber · yfinance · ECB Data API · pytest · Streamlit · GitHub Actions
 
@@ -210,7 +231,9 @@ Deterministic re-run from the cached sources in `data/raw` (no network):
 fundaudit run --offline
 ```
 
-Independent re-performance of the last run (no DuckDB needed):
+Independent re-performance of the last run (no DuckDB needed). It needs the cached market data from
+`fundaudit fetch`; without it, `validate` stops instead of reporting on missing evidence, and the published
+results in `output/` stay unchanged.
 
 ```bash
 fundaudit validate
@@ -228,7 +251,13 @@ Dashboard:
 streamlit run app/streamlit_app.py
 ```
 
-Or use the Makefile: `make install fetch run validate test app`.
+Static results page (the one published on GitHub Pages), built from `output/` with the standard library only:
+
+```bash
+python scripts/build_site.py output _site
+```
+
+Or use the Makefile: `make install fetch run validate test app site`.
 
 ### Deliverables (`output/`)
 
@@ -247,14 +276,14 @@ Or use the Makefile: `make install fetch run validate test app`.
 
 ## Tests
 
-157 tests in four tiers. Tests that need DuckDB skip, rather than fail, when it is not installed.
+161 tests in four tiers. Tests that need DuckDB skip, rather than fail, when it is not installed.
 
 | Command | Tests | Needs |
 |---|---|---|
-| `pytest -m "not network and not duckdb and not integration"` | 104 | Python only |
-| `pytest -m "not network and not integration"` | 133 | + DuckDB (run by CI on every push) |
-| `pytest -m "not network"` | 155 | + cached sources (`fundaudit fetch`) |
-| `pytest` | 157 | + live Yahoo / ECB endpoints |
+| `pytest -m "not network and not duckdb and not integration"` | 108 | Python only |
+| `pytest -m "not network and not integration"` | 137 | + DuckDB (run by CI on every push) |
+| `pytest -m "not network"` | 159 | + cached sources (`fundaudit fetch`) |
+| `pytest` | 161 | + live Yahoo / ECB endpoints |
 
 | File | Scope |
 |---|---|
@@ -265,17 +294,21 @@ Or use the Makefile: `make install fetch run validate test app`.
 | `test_evidence_parsers.py` | Form 8 disclosures: 11 date formats, pence vs pounds (marker, column header, unknown), sides, ranges, derivatives-only forms; vendor history; carry-forward detection; RNS listing |
 | `test_sql_procedures.py` | **SQL views on a synthetic 3-holding fund with known answers**: price selection, post-valuation split reversal, GBp, FX holiday fallback, decomposition identity, threshold boundaries. Also **negative tests**: a wrong control total, an unmapped security or a wrong sector must FAIL. |
 | `test_alt_evidence_sql.py` | Evidence tiers on the synthetic fund. Reliability uses split-reversed and pence-converted primary closes. **Negative tests**: a small sample, a disagreeing sample, a carried-forward price or a disagreeing price must not count as evidence. Also covers coverage counting primary evidence only, the NAV bridge, and severity. |
-| `test_validation.py` | Validation helpers; import and re-performance **without DuckDB** (subprocess); agreement with SQL; a **wrong SQL market value must FAIL** VAL-02 and NAV-02 |
+| `test_validation.py` | Validation helpers; import and re-performance **without DuckDB** (subprocess); agreement with SQL; a **wrong SQL market value must FAIL** VAL-02 and NAV-02; `validate` **refuses to run without cached market data** and leaves the published results unchanged |
+| `test_site.py` | The static results page shows the published figures and all 71 holdings, and loads nothing external |
 | `test_integration.py` | Real report and cached data: pages 20–25, 71 holdings, exact control totals, the **v1 baseline**, Beazley evidence, NAV bridge, corporate events, all deliverables |
 | `test_live_sources.py` (`-m network`) | Re-verifies one ECB rate and one Yahoo close against the live endpoints |
 
 ### Continuous integration
 
 `.github/workflows/ci.yml` runs three jobs:
-- **On every push:** ruff, plus the 133-test tier on Python 3.11 and 3.13.
+- **On every push:** ruff lint and format check, plus the 137-test tier on Python 3.11 and 3.13.
 - **On every push:** the DuckDB-free tier, with DuckDB uninstalled.
 - **On manual dispatch only:** a full live engagement run. It downloads the sources, runs the pipeline and
   `validate`, runs all tests, and uploads `output/` as an artifact.
+
+`.github/workflows/pages.yml` rebuilds the results page from `output/` and publishes it to GitHub Pages
+whenever the deliverables change.
 
 ---
 
@@ -283,7 +316,7 @@ Or use the Makefile: `make install fetch run validate test app`.
 
 ```
 fundaudit/
-├── .github/workflows/ci.yml
+├── .github/workflows/          ci.yml (tests, lint, format) · pages.yml (results page)
 ├── app/streamlit_app.py            dashboard (reads the warehouse read-only)
 ├── config/fundaudit.toml           engagement parameters: control totals, materiality, tolerances, SHA-256, evidence sources
 ├── data/
@@ -296,6 +329,7 @@ fundaudit/
 │   └── warehouse/                  DuckDB database (rebuilt every run)
 ├── docs/  methodology.md · beazley_price_investigation.md · release_notes_v2.0.0.md
 ├── output/                         workpaper, memo, CSV deliverables, run manifest
+├── scripts/build_site.py           static results page for GitHub Pages (standard library only)
 ├── src/fundaudit/
 │   ├── cli.py · pipeline.py · config.py · sources.py · warehouse.py · results.py
 │   ├── extract/    (pdf_reader.py, statements.py)
@@ -359,3 +393,8 @@ fundaudit/
     [cancellation](https://www.investegate.co.uk/announcement/rns/beazley--bez/cancellation-beazley-plc/9803836).
 - NAV-error tolerance: CSSF Circular 24/856, which sets a range of 0.5 %–1 % of NAV for UCITS. 0.5 % is used
   here as the conservative default; a fund's own documented threshold should be obtained.
+
+## About
+
+Built by **Hamid Asadi**, Master's in Digital Transformation and FinTech, University of Luxembourg (expected
+July 2027), as an independent portfolio project for audit and technology roles.

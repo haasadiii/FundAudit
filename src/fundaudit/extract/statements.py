@@ -49,7 +49,9 @@ SHARE_CLASS_RE = re.compile(
     rf"^(?P<share_class>[A-Za-z][\w-]*) (?P<shares>[\d,]+\.\d{{4}}) (?P<currency>[A-Z]{{3}}) "
     rf"(?P<nav_per_share>{AMT}) (?P<net_assets>{AMT})$"
 )
-NAV_HISTORY_RE = re.compile(rf"^(?P<share_class>[A-Za-z][\w-]*) (?P<currency>[A-Z]{{3}}) (?P<prior>{AMT}) (?P<current>{AMT})$")
+NAV_HISTORY_RE = re.compile(
+    rf"^(?P<share_class>[A-Za-z][\w-]*) (?P<currency>[A-Z]{{3}}) (?P<prior>{AMT}) (?P<current>{AMT})$"
+)
 TNA_HISTORY_RE = re.compile(rf"^(?P<currency>[A-Z]{{3}}) (?P<prior>{AMT}) (?P<current>{AMT})$")
 SHARES_MOVE_RE = re.compile(
     r"^(?P<share_class>[A-Za-z][\w-]*) (?P<opening>[\d,]+\.\d{4}) (?P<issued>[\d,]+\.\d{4}) "
@@ -144,7 +146,12 @@ def _dec(match: re.Match, name: str) -> Decimal:
 
 
 def _lineage(page: PageText, line_no: int, line: str) -> dict:
-    return {"page": page.printed_page, "pdf_index": page.pdf_index, "line_no": line_no, "raw_line": line}
+    return {
+        "page": page.printed_page,
+        "pdf_index": page.pdf_index,
+        "line_no": line_no,
+        "raw_line": line,
+    }
 
 
 # --- statement of net assets ------------------------------------------------
@@ -236,7 +243,9 @@ def parse_operations(pages: list[PageText]) -> tuple[pd.DataFrame, list[dict]]:
         if line.startswith("Net realised gain/(loss)") and not LABEL_AMOUNT_RE.match(line):
             section, context = "Realised", "Net realised gain/(loss)"
             continue
-        if line.startswith("Net variation of the unrealised gain/(loss)") and not LABEL_AMOUNT_RE.match(line):
+        if line.startswith(
+            "Net variation of the unrealised gain/(loss)"
+        ) and not LABEL_AMOUNT_RE.match(line):
             section, context = "Unrealised", "Net variation of the unrealised gain/(loss)"
             continue
         if line.startswith("The accompanying notes"):
@@ -277,7 +286,9 @@ def parse_operations(pages: list[PageText]) -> tuple[pd.DataFrame, list[dict]]:
 
 
 # --- statistical information -----------------------------------------------
-def parse_statistics(pages: list[PageText]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
+def parse_statistics(
+    pages: list[PageText],
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
     tna, nav, moves, unparsed = [], [], [], []
     block = None
     prior_date = current_date = None
@@ -298,11 +309,26 @@ def parse_statistics(pages: list[PageText]) -> tuple[pd.DataFrame, pd.DataFrame,
             continue
         if block == "tna" and (m := TNA_HISTORY_RE.match(line)):
             for d, key in ((prior_date, "prior"), (current_date, "current")):
-                tna.append({"as_of": d, "currency": m.group("currency"), "total_net_assets": _dec(m, key), **_lineage(page, line_no, line)})
+                tna.append(
+                    {
+                        "as_of": d,
+                        "currency": m.group("currency"),
+                        "total_net_assets": _dec(m, key),
+                        **_lineage(page, line_no, line),
+                    }
+                )
             continue
         if block == "nav" and (m := NAV_HISTORY_RE.match(line)):
             for d, key in ((prior_date, "prior"), (current_date, "current")):
-                nav.append({"as_of": d, "share_class": m.group("share_class"), "currency": m.group("currency"), "nav_per_share": _dec(m, key), **_lineage(page, line_no, line)})
+                nav.append(
+                    {
+                        "as_of": d,
+                        "share_class": m.group("share_class"),
+                        "currency": m.group("currency"),
+                        "nav_per_share": _dec(m, key),
+                        **_lineage(page, line_no, line),
+                    }
+                )
             continue
         if block == "shares" and (m := SHARES_MOVE_RE.match(line)):
             moves.append(
@@ -321,7 +347,9 @@ def parse_statistics(pages: list[PageText]) -> tuple[pd.DataFrame, pd.DataFrame,
 
 
 # --- statement of investments -----------------------------------------------
-def parse_investments(pages: list[PageText]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
+def parse_investments(
+    pages: list[PageText],
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
     holdings, subtotals, totals, unparsed = [], [], [], []
     asset_type = None
     current_ccy = None
@@ -335,16 +363,48 @@ def parse_investments(pages: list[PageText]) -> tuple[pd.DataFrame, pd.DataFrame
         if line.startswith(SECTION_HEADERS):
             continue
         if m := TOTAL_INVEST_RE.match(line):
-            totals.append({"line_item": "Total investments in securities", "cost_eur": _dec(m, "cost"), "market_value_eur": _dec(m, "market_value"), "pct_net_assets": _dec(m, "pct"), **_lineage(page, line_no, line)})
+            totals.append(
+                {
+                    "line_item": "Total investments in securities",
+                    "cost_eur": _dec(m, "cost"),
+                    "market_value_eur": _dec(m, "market_value"),
+                    "pct_net_assets": _dec(m, "pct"),
+                    **_lineage(page, line_no, line),
+                }
+            )
             continue
         if m := CASH_RE.match(line):
-            totals.append({"line_item": "Cash at banks", "cost_eur": None, "market_value_eur": _dec(m, "amount"), "pct_net_assets": _dec(m, "pct"), **_lineage(page, line_no, line)})
+            totals.append(
+                {
+                    "line_item": "Cash at banks",
+                    "cost_eur": None,
+                    "market_value_eur": _dec(m, "amount"),
+                    "pct_net_assets": _dec(m, "pct"),
+                    **_lineage(page, line_no, line),
+                }
+            )
             continue
         if m := OTHER_RE.match(line):
-            totals.append({"line_item": "Other net assets/(liabilities)", "cost_eur": None, "market_value_eur": _dec(m, "amount"), "pct_net_assets": _dec(m, "pct"), **_lineage(page, line_no, line)})
+            totals.append(
+                {
+                    "line_item": "Other net assets/(liabilities)",
+                    "cost_eur": None,
+                    "market_value_eur": _dec(m, "amount"),
+                    "pct_net_assets": _dec(m, "pct"),
+                    **_lineage(page, line_no, line),
+                }
+            )
             continue
         if m := GRAND_TOTAL_RE.match(line):
-            totals.append({"line_item": "Total", "cost_eur": None, "market_value_eur": _dec(m, "amount"), "pct_net_assets": _dec(m, "pct"), **_lineage(page, line_no, line)})
+            totals.append(
+                {
+                    "line_item": "Total",
+                    "cost_eur": None,
+                    "market_value_eur": _dec(m, "amount"),
+                    "pct_net_assets": _dec(m, "pct"),
+                    **_lineage(page, line_no, line),
+                }
+            )
             continue
         if m := HOLDING_RE.match(line):
             ccy = m.group("currency")
@@ -399,7 +459,14 @@ def parse_classification(pages: list[PageText]) -> tuple[pd.DataFrame, list[dict
         if line.startswith("(") or line.startswith("The accompanying"):
             continue
         if (m := CLASSIFICATION_RE.match(line)) and kind:
-            rows.append({"classification": kind, "bucket": m.group("bucket"), "pct_net_assets": parse_amount(m.group("pct")), **_lineage(page, line_no, line)})
+            rows.append(
+                {
+                    "classification": kind,
+                    "bucket": m.group("bucket"),
+                    "pct_net_assets": parse_amount(m.group("pct")),
+                    **_lineage(page, line_no, line),
+                }
+            )
             continue
         unparsed.append({"region": "classification", **_lineage(page, line_no, line)})
     return pd.DataFrame(rows), unparsed
@@ -439,7 +506,9 @@ def parse_fx_note(pages: list[PageText]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-POLICY_RE = re.compile(r"(?ms)^(?P<letter>[a-p])\) (?P<title>[^\n]+)\n(?P<body>.*?)(?=^[a-p]\) |^\d+\. |\Z)")
+POLICY_RE = re.compile(
+    r"(?ms)^(?P<letter>[a-p])\) (?P<title>[^\n]+)\n(?P<body>.*?)(?=^[a-p]\) |^\d+\. |\Z)"
+)
 
 
 def parse_policies(pages: list[PageText]) -> pd.DataFrame:
@@ -451,35 +520,56 @@ def parse_policies(pages: list[PageText]) -> pd.DataFrame:
     text = "\n".join(c[1] for c in chunks)
     start = text.find("2. Significant accounting policies")
     end = text.find("3. Remuneration")
-    region = text[start:end if end > 0 else None]
+    region = text[start : end if end > 0 else None]
     rows = []
     for m in POLICY_RE.finditer(region):
         title = m.group("title").strip()
         page = next((pg for pg, chunk in chunks if f"{m.group('letter')}) {title}" in chunk), None)
-        rows.append({"note": f"2 {m.group('letter')})", "title": title, "text": " ".join(m.group("body").split()), "page": page})
+        rows.append(
+            {
+                "note": f"2 {m.group('letter')})",
+                "title": title,
+                "text": " ".join(m.group("body").split()),
+                "page": page,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 # --- orchestration ----------------------------------------------------------
-def extract_annual_report(pdf_path: Path, sub_fund: str, expected_pages: dict[str, tuple[int, ...]] | None = None) -> ExtractionResult:
+def extract_annual_report(
+    pdf_path: Path, sub_fund: str, expected_pages: dict[str, tuple[int, ...]] | None = None
+) -> ExtractionResult:
     pages = read_pages(pdf_path)
     warnings: list[str] = []
 
     sections = {
         "net_assets": find_section_pages(pages, sub_fund, "Statement of net assets"),
-        "operations": find_section_pages(pages, sub_fund, "Statement of operations and other changes in net assets"),
+        "operations": find_section_pages(
+            pages, sub_fund, "Statement of operations and other changes in net assets"
+        ),
         "statistics": find_section_pages(pages, sub_fund, "Statistical information"),
-        "investments": find_section_pages(pages, sub_fund, "Statement of investments and other net assets"),
-        "classification": find_section_pages(pages, sub_fund, "Industrial and geographical classification of investments"),
+        "investments": find_section_pages(
+            pages, sub_fund, "Statement of investments and other net assets"
+        ),
+        "classification": find_section_pages(
+            pages, sub_fund, "Industrial and geographical classification of investments"
+        ),
     }
     for name, found in sections.items():
         if not found:
             raise ValueError(f"Section '{name}' for {sub_fund} not found in {pdf_path.name}")
         printed = tuple(p.printed_page for p in found)
         if expected_pages and name in expected_pages and printed != tuple(expected_pages[name]):
-            warnings.append(f"Section {name} found on printed pages {printed}, expected {expected_pages[name]}")
+            warnings.append(
+                f"Section {name} found on printed pages {printed}, expected {expected_pages[name]}"
+            )
 
-    notes_pages = [p for p in pages if p.lines[1:2] and p.lines[1].startswith("Notes to the financial statements")]
+    notes_pages = [
+        p
+        for p in pages
+        if p.lines[1:2] and p.lines[1].startswith("Notes to the financial statements")
+    ]
     if expected_pages and "notes" in expected_pages:
         notes_pages = pages_by_printed_number(pages, expected_pages["notes"]) or notes_pages
 
@@ -491,13 +581,20 @@ def extract_annual_report(pdf_path: Path, sub_fund: str, expected_pages: dict[st
     fx_rates = parse_fx_note(notes_pages)
     policies = parse_policies(notes_pages)
 
-    unparsed = pd.DataFrame(u1 + u2 + u3 + u4 + u5, columns=["region", "page", "pdf_index", "line_no", "raw_line"])
+    unparsed = pd.DataFrame(
+        u1 + u2 + u3 + u4 + u5, columns=["region", "page", "pdf_index", "line_no", "raw_line"]
+    )
     if not unparsed.empty:
         warnings.append(f"{len(unparsed)} line(s) inside parsed regions matched no extraction rule")
 
     page_map = pd.DataFrame(
         [
-            {"section": name, "printed_page": p.printed_page, "pdf_index": p.pdf_index, "header": " | ".join(p.header[1:3])}
+            {
+                "section": name,
+                "printed_page": p.printed_page,
+                "pdf_index": p.pdf_index,
+                "header": " | ".join(p.header[1:3]),
+            }
             for name, found in {**sections, "notes": notes_pages}.items()
             for p in found
         ]

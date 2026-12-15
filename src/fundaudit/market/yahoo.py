@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pandas as pd
 
@@ -49,10 +49,17 @@ def _fetch_one(ticker: str, start: date, end: date, retries: int, pause: float):
     for attempt in range(1, retries + 1):
         try:
             tk = yf.Ticker(ticker)
-            hist = tk.history(start=start.isoformat(), end=end.isoformat(), auto_adjust=False, actions=True)
+            hist = tk.history(
+                start=start.isoformat(), end=end.isoformat(), auto_adjust=False, actions=True
+            )
             meta = dict(tk.history_metadata or {})
             if hist is None or hist.empty:
-                return pd.DataFrame(), meta, "NO_DATA", "Yahoo returned no rows for the requested window"
+                return (
+                    pd.DataFrame(),
+                    meta,
+                    "NO_DATA",
+                    "Yahoo returned no rows for the requested window",
+                )
             return hist, meta, "OK", None
         except Exception as exc:  # network / parsing errors are retried
             last_error = f"{type(exc).__name__}: {exc}"
@@ -76,7 +83,9 @@ def _probe_availability(ticker: str) -> tuple[dict, date | None, date | None]:
         if hist is not None and not hist.empty:
             return meta, hist.index.min().date(), hist.index.max().date()
     except Exception as exc:  # pragma: no cover - network dependent
-        log.info("yfinance availability probe for %s failed (%s); querying chart endpoint", ticker, exc)
+        log.info(
+            "yfinance availability probe for %s failed (%s); querying chart endpoint", ticker, exc
+        )
 
     # Fallback: Yahoo's public chart endpoint, read directly (yfinance can fail to
     # parse metadata for symbols whose history was truncated after a delisting).
@@ -94,8 +103,8 @@ def _probe_availability(ticker: str) -> tuple[dict, date | None, date | None]:
         stamps = payload.get("timestamp") or []
         if not stamps:
             return meta, None, None
-        first = datetime.fromtimestamp(min(stamps), timezone.utc).date()
-        last = datetime.fromtimestamp(max(stamps), timezone.utc).date()
+        first = datetime.fromtimestamp(min(stamps), UTC).date()
+        last = datetime.fromtimestamp(max(stamps), UTC).date()
         return meta, first, last
     except Exception as exc:  # pragma: no cover - network dependent
         log.warning("Availability probe for %s failed: %s", ticker, exc)
@@ -107,7 +116,7 @@ def _as_date(value) -> date | None:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
     if isinstance(value, (int, float)):
-        return datetime.fromtimestamp(int(value), timezone.utc).date()
+        return datetime.fromtimestamp(int(value), UTC).date()
     if hasattr(value, "date"):
         return value.date()
     try:
@@ -116,7 +125,9 @@ def _as_date(value) -> date | None:
         return None
 
 
-def fetch_yahoo(cfg: Config, tickers: list[str], offline: bool = False, run_date: date | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+def fetch_yahoo(
+    cfg: Config, tickers: list[str], offline: bool = False, run_date: date | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     raw_dir = cfg.raw_market_dir
     paths = {name: raw_dir / name for name in (PRICES_CSV, SPLITS_CSV, META_CSV)}
 
@@ -141,9 +152,11 @@ def fetch_yahoo(cfg: Config, tickers: list[str], offline: bool = False, run_date
     window_end = cfg.valuation_date + timedelta(days=PRICE_WINDOW_AFTER_DAYS)
 
     price_rows, split_rows, meta_rows = [], [], []
-    retrieved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    retrieved_at = datetime.now(UTC).isoformat(timespec="seconds")
     for i, ticker in enumerate(sorted(set(tickers)), start=1):
-        hist, meta, status, error = _fetch_one(ticker, start, end, cfg.yahoo_max_retries, cfg.yahoo_pause_seconds)
+        hist, meta, status, error = _fetch_one(
+            ticker, start, end, cfg.yahoo_max_retries, cfg.yahoo_pause_seconds
+        )
         if status == "OK":
             history_from, history_to = hist.index.min().date(), hist.index.max().date()
         else:
@@ -182,10 +195,25 @@ def fetch_yahoo(cfg: Config, tickers: list[str], offline: bool = False, run_date
                     )
                 ratio = row.get("Stock Splits", 0.0) or 0.0
                 if ratio and ratio != 0:
-                    split_rows.append({"ticker": ticker, "split_date": d, "split_ratio": float(ratio)})
+                    split_rows.append(
+                        {"ticker": ticker, "split_date": d, "split_ratio": float(ratio)}
+                    )
         time.sleep(cfg.yahoo_pause_seconds)
 
-    prices = pd.DataFrame(price_rows, columns=["ticker", "price_date", "open", "high", "low", "close", "adj_close", "volume", "dividend"])
+    prices = pd.DataFrame(
+        price_rows,
+        columns=[
+            "ticker",
+            "price_date",
+            "open",
+            "high",
+            "low",
+            "close",
+            "adj_close",
+            "volume",
+            "dividend",
+        ],
+    )
     splits = pd.DataFrame(split_rows, columns=["ticker", "split_date", "split_ratio"])
     meta_df = pd.DataFrame(meta_rows)
 

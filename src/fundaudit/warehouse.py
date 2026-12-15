@@ -35,7 +35,9 @@ def load_dataframe(con: duckdb.DuckDBPyConnection, table: str, df: pd.DataFrame)
     for col in df.columns:
         scale = _decimal_scale(df[col]) if df[col].dtype == object else None
         if scale is not None:
-            df[col] = df[col].map(lambda v: None if v is None or (isinstance(v, float) and pd.isna(v)) else str(v))
+            df[col] = df[col].map(
+                lambda v: None if v is None or (isinstance(v, float) and pd.isna(v)) else str(v)
+            )
             casts.append(f'CAST("{col}" AS DECIMAL(18, {scale})) AS "{col}"')
         elif col.endswith("_date") or col == "as_of":
             # explicit DATE typing (also for empty frames, which pandas leaves untyped)
@@ -77,7 +79,11 @@ CONTROL_DESCRIPTIONS = {
 def control_totals_frame(cfg: Config) -> pd.DataFrame:
     return pd.DataFrame(
         [
-            {"control_key": k, "description": CONTROL_DESCRIPTIONS.get(k, k), "expected_eur": Decimal(f"{v:.2f}")}
+            {
+                "control_key": k,
+                "description": CONTROL_DESCRIPTIONS.get(k, k),
+                "expected_eur": Decimal(f"{v:.2f}"),
+            }
             for k, v in cfg.control_totals.items()
         ]
     )
@@ -85,7 +91,9 @@ def control_totals_frame(cfg: Config) -> pd.DataFrame:
 
 def sql_scripts() -> list[tuple[str, str]]:
     folder = resources.files("fundaudit") / "sql"
-    scripts = sorted((f.name, f.read_text(encoding="utf-8")) for f in folder.iterdir() if f.name.endswith(".sql"))
+    scripts = sorted(
+        (f.name, f.read_text(encoding="utf-8")) for f in folder.iterdir() if f.name.endswith(".sql")
+    )
     return scripts
 
 

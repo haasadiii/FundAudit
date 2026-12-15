@@ -55,7 +55,7 @@ class Config:
     tolerances: dict[str, float]
     raw: dict[str, Any] = field(repr=False, default_factory=dict)
 
-    def with_overrides(self, **paths: Path) -> "Config":
+    def with_overrides(self, **paths: Path) -> Config:
         """Return a copy with some output paths redirected (used by tests)."""
         values = {**self.__dict__, **{k: Path(v) for k, v in paths.items()}}
         return Config(**values)
